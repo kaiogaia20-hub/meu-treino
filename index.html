@@ -409,6 +409,19 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* iPhone/iPad: a Apple não permite instalação automática; mostramos o passo a passo sozinho */
+function iosHint(){
+ if(document.getElementById('ioshint'))return;
+ const b=document.createElement('div');b.id='ioshint';
+ b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;z-index:90;background:#fff;color:#111;border-radius:16px;padding:14px 16px;box-shadow:0 6px 30px #000a;font-size:15px;line-height:1.5';
+ b.innerHTML=`<b>📲 Instale o app no seu iPhone</b><br>1. Toque em <b>Compartilhar</b> <span style="display:inline-block;border:1.5px solid #007aff;color:#007aff;border-radius:5px;padding:0 5px;font-size:14px">⬆︎</span> (barra do Safari)<br>2. Escolha <b>Adicionar à Tela de Início</b><br>3. Toque em <b>Adicionar</b><div style="margin-top:6px;font-size:12px;color:#555">Depois abra pelo ícone: funciona sem internet.</div>
+ <button id="ioshintok" style="margin-top:10px;width:100%;background:#8bf01a;border:0;border-radius:10px;padding:11px;font-weight:700;font-size:15px;color:#0a120a">Entendi</button>
+ <div style="text-align:center;font-size:26px;line-height:1;margin-top:6px;color:#007aff">▼</div>`;
+ document.body.appendChild(b);
+ b.querySelector('#ioshintok').onclick=()=>{b.remove();try{localStorage.setItem('iosHint','1')}catch(e){}};
+}
+try{if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone()&&!localStorage.getItem('iosHint'))setTimeout(iosHint,1500)}catch(e){}
 render();
 </script>
 </body>
