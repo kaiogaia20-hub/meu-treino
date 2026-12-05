@@ -45,6 +45,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--ac2)}
 #rest{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;background:var(--ac);color:#0a120a;border-radius:16px;padding:10px 14px;display:none;align-items:center;gap:10px;z-index:30;font-weight:700}
 #rest .t{font-size:26px;font-variant-numeric:tabular-nums;flex:1}
 #rest button{background:#0a120a22;border:0;border-radius:10px;padding:8px 12px;font-weight:700;color:#0a120a}
+#inst{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:25;background:var(--ac);color:#0a120a;border:0;border-radius:99px;padding:9px 14px;font-weight:700;font-size:13px;box-shadow:0 2px 10px #0008}
 #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:12px;font-weight:600;z-index:50;display:none;font-size:14px}
 .big{font-size:84px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;line-height:1;margin:14px 0}
 .bar{height:10px;background:var(--card2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
@@ -61,6 +62,7 @@ svg text{fill:#8fa68f;font-size:9px}
 <body>
 <div id="app"></div>
 <div id="rest"><div style="font-size:12px">DESCANSO</div><div class="t" id="rt">0:00</div><button data-a="rest+">+15s</button><button data-a="rest0">Pular</button></div>
+<button id="inst" data-a="install" style="display:none">⬇ Baixar app</button>
 <div id="toast"></div>
 <nav class="nav" id="nav"></nav>
 
@@ -121,6 +123,16 @@ const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%6
 const fcmax=()=>Math.round(208-0.7*S.age);
 const zr=z=>{const m=fcmax();return Math.round(m*ZONES[z][0]/100)+'–'+Math.round(m*ZONES[z][1]/100)+' bpm'};
 const D=()=>S.draft;
+let deferredPrompt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;$('#inst').style.display='none';toast('App instalado! 🎉')});
+function info(html){
+ const o=document.createElement('div');
+ o.style.cssText='position:fixed;inset:0;background:#000a;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px';
+ o.innerHTML=`<div class="card" style="max-width:360px;width:100%;margin:0;line-height:1.6"><div style="margin-bottom:16px">${html}</div><button class="btn" id="qo">Entendi</button></div>`;
+ document.body.appendChild(o);o.querySelector('#qo').onclick=()=>o.remove();
+}
 function ask(msg,yes,okLabel){
  const o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;background:#000a;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px';
@@ -315,6 +327,7 @@ function render(){
  else{V.screen=null;h={home,evo,more}[V.tab]()}
  $('#app').innerHTML=h;
  $('#nav').style.display=V.screen?'none':'flex';
+ $('#inst').style.display=(!V.screen&&!standalone())?'block':'none';
  $('#nav').innerHTML=[['home','🏠','Hoje'],['evo','📈','Evolução'],['more','⚙️','Mais']].map(t=>`<button class="${V.tab===t[0]?'on':''}" data-a="tab" data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
  window.scrollTo(0,V.keep?y:0);V.keep=false;
 }
@@ -337,6 +350,11 @@ const A={
    const b=PLAN[d.type].blocks.find(x=>x.id===e.dataset.b);
    if(+e.dataset.e===b.ex.length-1&&+e.dataset.s<b.sets-1)startRest(b.rest);beep(1200,.06)}
   d.sets[k]=cur;save();V.keep=true;render()},
+ async install(){
+  if(deferredPrompt){const p=deferredPrompt;deferredPrompt=null;p.prompt();try{const c=await p.userChoice;if(c.outcome==='accepted')toast('Instalando o app…')}catch(e){}return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  info(ios?'<b>No iPhone/iPad (Safari):</b><br>1. Toque no botão <b>Compartilhar</b> (quadrado com seta para cima).<br>2. Escolha <b>Adicionar à Tela de Início</b>.<br>3. Toque em <b>Adicionar</b>.'
+   :'<b>No Chrome (Android):</b><br>1. Toque nos <b>três pontinhos ⋮</b> no canto superior.<br>2. Escolha <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).<br>3. Confirme em <b>Instalar</b>.<div class="hint">Depois de instalar, abra o app uma vez pelo ícone e ele passa a funcionar sem internet.</div>')},
  'rest+'(){rest.end+=15000},
  rest0(){rest.shown=false;$('#rest').style.display='none'},
  hiit(){const b=PLAN.D.blocks[0],p=[];
