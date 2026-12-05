@@ -46,6 +46,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--ac2)}
 #rest .t{font-size:26px;font-variant-numeric:tabular-nums;flex:1}
 #rest button{background:#0a120a22;border:0;border-radius:10px;padding:8px 12px;font-weight:700;color:#0a120a}
 #inst{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:25;background:var(--ac);color:#0a120a;border:0;border-radius:99px;padding:9px 14px;font-weight:700;font-size:13px;box-shadow:0 2px 10px #0008}
+.tipbox{background:#0d170d;border:1px solid var(--ln);border-left:3px solid var(--ac);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.5}
+.tipbox a{color:var(--ac);display:inline-block;margin-top:6px}
 #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:12px;font-weight:600;z-index:50;display:none;font-size:14px}
 .big{font-size:84px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;line-height:1;margin:14px 0}
 .bar{height:10px;background:var(--card2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
@@ -111,7 +113,44 @@ let S=Object.assign({sessions:[],runs:[],body:[],age:31,draft:null,remind:'18:00
  sched:{0:'D',1:'A',2:'R1',3:'B',4:'R2',5:'C',6:'R3'}},load()||{});
 /* treinos editáveis: começam iguais ao PDF e podem ser alterados no app */
 const clone=o=>JSON.parse(JSON.stringify(o));
+/* vídeos explicativos (links do próprio PDF do personal) e dicas de execução (texto, funciona offline) */
+const YT='https://www.youtube.com/watch?v=';
+const VID={
+ a1:[['Aquecimento superiores','M8goKw7_-tU']],a2:[['Como fazer o bloco','X6VqXSqm6OA']],a3:[['Como fazer o bloco','Fdb6lfKW8EU']],a4:[['Como fazer o bloco','WHJ-8Jr8Ug4']],a5:[['Como fazer o bloco','OXgLJbVtIYk']],
+ b1:[['Mobilidade inferiores','sBJK1MU1JGg'],['Agachamento c/ peso do corpo','oM4dQnw2r44']],b2:[['Cadeira extensora','I_s_nJzuIt0']],b3:[['Leg press 45','XrwFXYahprI']],b4:[['Mesa flexora','0puAmlxM_i8']],b5:[['Agachamento hack','rRts63f3lpg']],b6:[['Cadeira abdutora','Rg25JFpGLGg'],['Panturrilha em pé','SsNlVHY15Xs']],
+ c1:[['Aquecimento superiores','M8goKw7_-tU']],c2:[['Remada cavalinho','LtlC2kvF8_g']],c3:[['Como fazer o bloco','rgF7Pxhl1t0']],c4:[['Como fazer o bloco','8T0lJXVFsVg']],c5:[['Bíceps martelo','64MVKBH1QS8']],
+ d1:[['HIIT abdominal','dL8YAQLmKDY']]};
+const RVID={R1:[['Aquecimento dinâmico','n3oSXWHxRZc'],['Como fazer o 1:3','l458UMWaUZY']],R2:[['Aquecimento dinâmico','n3oSXWHxRZc'],['Como fazer o 1:2','PMMe4m4A7jI']],R3:[['Aquecimento dinâmico','n3oSXWHxRZc'],['Como fazer o 1:1','XXKGgbXsSYk']]};
+const TIPS={
+ 'Flexão no solo':'Mãos na largura dos ombros e corpo alinhado da cabeça aos calcanhares. Desça até o peito quase tocar o chão e suba sem deixar a lombar cair.',
+ 'Elevação lateral':'Cotovelos levemente flexionados. Suba os braços até a altura dos ombros, sem balançar o tronco, e desça devagar.',
+ 'Supino reto':'Ombros para trás e pés firmes no chão. Desça até a altura do meio do peito e empurre para cima sem tirar o quadril do banco.',
+ 'Elevação frontal':'Eleve os braços à frente até a altura dos ombros, com o tronco parado, e controle a descida.',
+ 'Supino inclinado c/ halteres':'Banco inclinado (30° a 45°). Desça os halteres até a linha do peito, cotovelos a cerca de 45° do tronco, e empurre para cima.',
+ 'Flexão militar':'Flexão com as mãos mais próximas e os cotovelos colados ao corpo. Trabalha mais o tríceps.',
+ 'Voador polia alta':'Tronco levemente inclinado à frente. Traga as mãos juntas à frente do abdômen em arco, sem usar impulso.',
+ 'Tríceps coice c/ halteres':'Tronco inclinado e cotovelo colado ao corpo, parado. Estenda o antebraço para trás até esticar o braço e volte devagar.',
+ 'Agachamento c/ peso do corpo':'Pés na largura dos ombros. Leve o quadril para trás, joelhos na direção dos pés e coluna reta. Suba empurrando o chão.',
+ 'Cadeira extensora':'Costas apoiadas. Estenda os joelhos até quase esticar por completo e desça devagar, sem balançar.',
+ 'Leg press 45':'Pés na largura dos ombros e lombar apoiada. Desça até cerca de 90° e empurre sem travar os joelhos no topo.',
+ 'Mesa flexora':'Quadril colado no banco. Flexione os joelhos levando o calcanhar em direção ao glúteo e volte controlando.',
+ 'Agachamento hack':'Costas e quadril apoiados, pés na largura dos ombros. Desça até cerca de 90° e suba sem travar os joelhos.',
+ 'Cadeira abdutora':'Costas apoiadas. Abra as pernas contra a resistência e volte devagar, sem usar impulso.',
+ 'Panturrilha em pé':'Suba na ponta dos pés o máximo que conseguir, segure 1 segundo e desça alongando por completo.',
+ 'Remada cavalinho':'Tronco inclinado e coluna reta. Puxe a barra em direção ao abdômen levando os cotovelos para trás e apertando as costas.',
+ 'Puxada alta':'Puxe a barra até a altura do queixo/peito, cotovelos para baixo e peito aberto. Volte controlando, sem balançar o tronco.',
+ 'Remada com halteres':'Um joelho e uma mão apoiados no banco, coluna reta. Puxe o halter em direção ao quadril, com o cotovelo junto ao corpo.',
+ 'Crucifixo invertido c/ halteres':'Tronco inclinado à frente e cotovelos levemente flexionados. Abra os braços até a linha dos ombros apertando as costas.',
+ 'Remada baixa':'Sentado e com a coluna reta. Puxe o pegador em direção ao abdômen levando os cotovelos para trás, sem inclinar o tronco.',
+ 'Bíceps martelo':'Palmas voltadas uma para a outra e cotovelos colados ao corpo. Suba o halter sem balançar e desça devagar.'};
+const mkv=a=>a.map(x=>({l:x[0],u:YT+x[1]}));
+function enrich(P,R){ /* só preenche o que estiver vazio; não sobrescreve o que você editou */
+ Object.values(P).forEach(p=>p.blocks.forEach(b=>{if(b.videos===undefined&&VID[b.id])b.videos=mkv(VID[b.id]);(b.ex||[]).forEach(e=>{if(e[2]===undefined&&TIPS[e[0]])e[2]=TIPS[e[0]]})}));
+ Object.entries(R).forEach(([k,r])=>{if(r.videos===undefined&&RVID[k])r.videos=mkv(RVID[k])});
+}
+enrich(DEF_PLAN,DEF_RUN);
 let PLAN=clone(S.plan||DEF_PLAN),RUN=clone(S.run||DEF_RUN);
+enrich(PLAN,RUN);
 /* semana: cada dia tem um espaço de musculação (m) e um de corrida (r) */
 const DEF_SCHED={0:{},1:{m:'A'},2:{m:'D',r:'R1'},3:{m:'B'},4:{m:'C',r:'R2'},5:{},6:{r:'R3'}};
 if(!S.sched2){S.sched2=JSON.parse(JSON.stringify(DEF_SCHED));delete S.sched}
@@ -223,15 +262,18 @@ function workout(){
  const d=D(),p=PLAN[d.type];
  const b=p.blocks.map(b=>{
   if(b.kind==='warm'){const k=b.id+'.w',on=d.sets[k]&&d.sets[k].done;
-   return `<div class="card"><h3>${b.t}</h3><div class="sm mut" style="margin:4px 0 10px">${b.note}</div><button class="btn ${on?'':'sec'}" data-a="warm" data-k="${k}">${on?'✓ Feito':'Marcar como feito'}</button></div>`}
+   return `<div class="card"><h3>${b.t}</h3><div class="sm mut" style="margin:4px 0 10px">${b.note}</div>${vrow(b.videos)}<button class="btn ${on?'':'sec'}" style="margin-top:8px" data-a="warm" data-k="${k}">${on?'✓ Feito':'Marcar como feito'}</button></div>`}
   if(b.kind==='hiit'){const k=b.id+'.w',on=d.sets[k]&&d.sets[k].done;
    return `<div class="card"><h3>${b.t}</h3><div class="sm mut" style="margin:4px 0 8px">${b.work}s de trabalho / ${b.rest}s de descanso</div>
     <ol class="sm" style="margin:0 0 12px;padding-left:20px;line-height:1.7">${b.items.map(x=>`<li>${x}</li>`).join('')}</ol>
-    <button class="btn" data-a="hiit" data-b="${b.id}">▶ Iniciar HIIT guiado</button>${on?'<div class="ac" style="margin-top:8px;text-align:center">✓ HIIT concluído</div>':''}</div>`}
+    ${vrow(b.videos)}<button class="btn" style="margin-top:8px" data-a="hiit" data-b="${b.id}">▶ Iniciar HIIT guiado</button>${on?'<div class="ac" style="margin-top:8px;text-align:center">✓ HIIT concluído</div>':''}</div>`}
   return `<div class="card"><div class="row sp"><h3>${b.t}</h3><span class="tag">⏱ ${b.rest>=60?b.rest/60+' min':b.rest+' s'}</span></div>
-   ${b.note?`<div class="sm mut">${b.note}</div>`:''}
+   ${b.note?`<div class="sm mut">${b.note}</div>`:''}${vrow(b.videos)}
    ${b.ex.map((e,ei)=>{const nm=e[0],tr=e[1];
-    return `<div style="margin-top:14px"><b>${nm}</b> <span class="mut sm">· ${b.sets} × ${tr}</span>
+    const tk=b.id+'.'+ei,opn=V.open&&V.open[tk];
+    return `<div style="margin-top:14px"><div class="row sp" style="align-items:flex-start"><div><b>${nm}</b> <span class="mut sm">· ${b.sets} × ${tr}</span></div>
+     <button class="back" style="padding:5px 9px;font-size:12px;white-space:nowrap" data-a="tip" data-k="${tk}">${opn?'▲ fechar':'ℹ️ Como fazer'}</button></div>
+     ${opn?`<div class="tipbox">${e[2]?esc(e[2]):'Ainda não há dica escrita para este exercício.'}<br><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(nm+' como fazer')}" target="_blank" rel="noopener">🔎 Buscar vídeo no YouTube</a></div>`:''}
      <div class="sets"><span class="h">#</span><span class="h">CARGA (kg)</span><span class="h">REPS</span><span></span>
      ${[...Array(b.sets)].map((_,si)=>{const k=`${b.id}.${ei}.${si}`,v=d.sets[k]||{},ll=lastLog(nm,si);
       return `<b class="mut">${si+1}</b><input type="number" inputmode="decimal" step="0.5" placeholder="${ll&&ll.kg!==''?ll.kg:'kg'}" value="${esc(v.kg)}" data-k="${k}" data-f="kg">
@@ -258,7 +300,7 @@ function runScreen(){
   <tr><td>${r.reps}× recuperação</td><td><span class="z z1">Z1</span> ${r.rest>=60?r.rest/60+' min':r.rest+' s'}</td></tr>
   <tr><td>1× Desaceleração</td><td><span class="z z1">Z1</span> ${(r.cool||300)/60} min</td></tr></table>
   <div class="hint">Duração total ≈ ${Math.round(tot/60)} min. FCmáx estimada: ${fcmax()} bpm (muda em Mais › FCmáx).</div></div>
- <button class="btn" data-a="runstart">▶ Iniciar treino guiado</button>
+ ${vrow(r.videos)}<button class="btn" style="margin-top:10px" data-a="runstart">▶ Iniciar treino guiado</button>
  <h2>Registrar corrida</h2><div class="card">
   <div class="grid2"><div><label style="margin-top:0">Distância (km)</label><input id="rd" type="number" inputmode="decimal" step="0.01"></div><div><label style="margin-top:0">Tempo total (min)</label><input id="rm" type="number" inputmode="decimal"></div></div>
   <label>FC média (bpm) — opcional</label><input id="rf" type="number" inputmode="numeric">
@@ -302,7 +344,7 @@ function evo(){
 
 function more(){
  const m=fcmax();
- return `<h1>Mais</h1>${meusTreinos()}
+ return `<h1>Mais</h1>${meusTreinos()}${apoio()}
  <h2>Minha semana</h2><div class="card">
   <div class="row" style="margin-bottom:4px"><span style="width:50px"></span><span class="h sm mut" style="flex:1">Musculação</span><span class="sm mut" style="flex:1">Corrida</span></div>
   ${[1,2,3,4,5,6,0].map(d=>{const s=S.sched2[d]||{};const sel=(w,opts)=>`<select data-a-input="sched" data-d="${d}" data-w="${w}" style="flex:1;padding:9px 6px;font-size:14px"><option value="">—</option>${opts.map(o=>`<option value="${o[0]}" ${s[w]===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
@@ -320,6 +362,18 @@ function more(){
   <div class="hint">Os dados ficam só neste aparelho. Exporte de vez em quando para não perder o histórico.</div><input type="file" id="imp" accept=".json" style="display:none"></div>`;
 }
 
+/* ===================== VÍDEOS ===================== */
+const ytId=u=>{const m=String(u).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:null};
+function vrow(v){return v&&v.length?`<div class="row wrap" style="margin:8px 0 2px">${v.map(x=>`<button class="btn sec sm" data-a="video" data-u="${esc(x.u)}" data-l="${esc(x.l)}">▶ ${esc(x.l)}</button>`).join('')}</div>`:''}
+function vtxt(v){return (v||[]).map(x=>x.l+' | '+x.u).join('\n')}
+function parseVideos(t){return String(t).split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{
+ const i=s.indexOf('|');if(i<0)return{l:'Vídeo explicativo',u:s};return{l:s.slice(0,i).trim()||'Vídeo explicativo',u:s.slice(i+1).trim()}}).filter(x=>/^https?:\/\//i.test(x.u))}
+function apoio(){
+ return `<h2>Vídeos de apoio</h2><div class="card"><div class="row wrap">
+  <button class="btn sec sm" data-a="video" data-u="${YT}Rmd1AUs0wy4" data-l="Como medir a intensidade da corrida">▶ Intensidade na corrida</button>
+  <button class="btn sec sm" data-a="video" data-u="${YT}p04nPFG--XE" data-l="Como usar a calculadora de 1RM">▶ Calculadora de 1RM</button></div>
+  <div class="hint">Os vídeos abrem pelo YouTube e precisam de internet. As dicas escritas (ℹ️ Como fazer) funcionam offline.</div></div>`}
+
 /* ===================== EDIÇÃO DE TREINOS ===================== */
 function meusTreinos(){
  const row=(k,t,s)=>`<div class="row sp" style="margin-bottom:10px"><div><b>${esc(t)}</b><div class="sm mut">${esc(s)}</div></div><button class="btn sec sm" data-a="editplan" data-t="${k}">✏️ Editar</button></div>`;
@@ -336,10 +390,11 @@ function blockEd(b,bi,n){
  else body=`<div class="grid2"><div><label>Séries</label>${numIn('sets',b.sets,d)}</div><div><label>Descanso (seg)</label>${numIn('rest',b.rest,d)}</div></div>
   <label>Observação (opcional)</label><input data-ed="note" ${d} value="${esc(b.note)}">
   <label>Exercícios e repetições</label>
-  ${b.ex.map((e,ei)=>`<div class="row" style="margin-bottom:8px"><input data-ed="exn" ${d} data-e="${ei}" value="${esc(e[0])}" style="flex:3" placeholder="Nome do exercício"><input data-ed="exr" ${d} data-e="${ei}" value="${esc(e[1])}" style="flex:1;min-width:0" placeholder="reps"><button class="back" data-a="exdel" ${d} data-e="${ei}">✕</button></div>`).join('')}
+  ${b.ex.map((e,ei)=>`<div class="row" style="margin-bottom:8px"><input data-ed="exn" ${d} data-e="${ei}" value="${esc(e[0])}" style="flex:3" placeholder="Nome do exercício"><input data-ed="exr" ${d} data-e="${ei}" value="${esc(e[1])}" style="flex:1;min-width:0" placeholder="reps"><button class="back" data-a="exdel" ${d} data-e="${ei}">✕</button></div><input data-ed="ext" ${d} data-e="${ei}" value="${esc(e[2])}" placeholder="Dica de como fazer (opcional)" style="margin:-2px 0 12px;font-size:14px">`).join('')}
   <button class="btn sec sm" data-a="exadd" ${d}>+ Exercício</button>`;
  return `<div class="card"><div class="row sp"><span class="tag">${lbl}</span><div class="row" style="gap:6px"><button class="back" data-a="bup" ${d} ${bi?'':'disabled style="opacity:.3"'}>↑</button><button class="back" data-a="bdown" ${d} ${bi<n-1?'':'disabled style="opacity:.3"'}>↓</button><button class="back" data-a="bdel" ${d}>🗑</button></div></div>
-  <label>Título do bloco</label><input data-ed="t" ${d} value="${esc(b.t)}">${body}</div>`;
+  <label>Título do bloco</label><input data-ed="t" ${d} value="${esc(b.t)}">${body}
+  <label>Vídeos (um por linha: Título | link do YouTube)</label><textarea rows="2" data-ed="videos" ${d} placeholder="Como fazer | https://www.youtube.com/watch?v=...">${esc(vtxt(b.videos))}</textarea></div>`;
 }
 function editor(){
  const W=V.wp,k=V.edit;
@@ -348,7 +403,8 @@ function editor(){
   <label>Dia (texto livre)</label><input data-ed="day" value="${esc(W.day)}">
   <div class="grid2"><div><label>Nº de tiros</label>${numIn('reps',W.reps)}</div><div><label>Aquecimento (min)</label>${numIn('warm',(W.warm||300)/60)}</div>
   <div><label>Tiro forte (seg, Z3)</label>${numIn('work',W.work)}</div><div><label>Recuperação (seg, Z1)</label>${numIn('rest',W.rest)}</div>
-  <div><label>Desaceleração (min)</label>${numIn('cool',(W.cool||300)/60)}</div></div></div>
+  <div><label>Desaceleração (min)</label>${numIn('cool',(W.cool||300)/60)}</div></div>
+  <label>Vídeos (um por linha: Título | link do YouTube)</label><textarea rows="2" data-ed="videos" placeholder="Como fazer | https://www.youtube.com/watch?v=...">${esc(vtxt(W.videos))}</textarea></div>
  <button class="btn" data-a="edsave">Salvar alterações</button>
  <button class="btn sec" style="margin-top:8px" data-a="edreset">Voltar ao original do PDF</button>`;
  return `<div class="top"><button class="back" data-a="edcancel">‹ Cancelar</button><h1 style="margin:0;font-size:20px">Editar treino</h1></div>
@@ -363,6 +419,7 @@ function editor(){
 function edInput(t){
  const f=t.dataset.ed,v=t.value,W=V.wp;if(!W)return;
  if(!PLAN[V.edit]){
+  if(f==='videos'){W.videos=parseVideos(v);return}
   if(f==='warm'||f==='cool')W[f]=Math.max(0,+v||0)*60;else if(['reps','work','rest'].includes(f))W[f]=+v;else W[f]=v;return}
  const b=t.dataset.b!==undefined?W.blocks[+t.dataset.b]:null;
  switch(f){
@@ -370,6 +427,8 @@ function edInput(t){
   case 't':b.t=v;break;case 'note':b.note=v;break;
   case 'sets':b.sets=+v;break;case 'rest':b.rest=+v;break;case 'work':b.work=+v;break;
   case 'items':b.items=v.split('\n').map(x=>x.trim()).filter(Boolean);break;
+  case 'videos':b.videos=parseVideos(v);break;
+  case 'ext':b.ex[+t.dataset.e][2]=v;break;
   case 'exn':b.ex[+t.dataset.e][0]=v;break;
   case 'exr':b.ex[+t.dataset.e][1]=/^\d+$/.test(v.trim())?+v:v;break;
  }
@@ -414,6 +473,15 @@ const A={
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   info(ios?'<b>No iPhone/iPad (Safari):</b><br>1. Toque no botão <b>Compartilhar</b> (quadrado com seta para cima).<br>2. Escolha <b>Adicionar à Tela de Início</b>.<br>3. Toque em <b>Adicionar</b>.'
    :'<b>No Chrome (Android):</b><br>1. Toque nos <b>três pontinhos ⋮</b> no canto superior.<br>2. Escolha <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).<br>3. Confirme em <b>Instalar</b>.<div class="hint">Depois de instalar, abra o app uma vez pelo ícone e ele passa a funcionar sem internet.</div>')},
+ tip(e){V.open=V.open||{};V.open[e.dataset.k]=!V.open[e.dataset.k];V.keep=true;render()},
+ video(e){const u=e.dataset.u,l=e.dataset.l,id=ytId(u),on=navigator.onLine!==false;
+  const o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:#000b;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML=`<div class="card" style="max-width:440px;width:100%;margin:0"><div class="row sp"><b>${esc(l)}</b><button class="back" id="vx">✕ Fechar</button></div>
+   ${id&&on?`<div style="position:relative;padding-top:56.25%;margin:12px 0;background:#000;border-radius:12px;overflow:hidden"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+   <div class="hint">Se o vídeo não carregar aqui, use o botão abaixo.</div>`:`<div class="hint" style="margin:12px 0">${on?'':'Você está sem internet: os vídeos só abrem online. Use "Como fazer" para ver a dica escrita.'}</div>`}
+   <a class="btn sec" href="${esc(u)}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:8px">Abrir no YouTube</a></div>`;
+  document.body.appendChild(o);o.querySelector('#vx').onclick=()=>o.remove()},
  'rest+'(){rest.end+=15000},
  rest0(){rest.shown=false;$('#rest').style.display='none'},
  hiit(e){const b=PLAN[D().type].blocks.find(x=>x.id===e.dataset.b);if(!b||!b.items.length)return toast('Adicione exercícios ao HIIT');const p=[];

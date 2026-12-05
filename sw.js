@@ -1,6 +1,6 @@
 /* Service worker: guarda o app no aparelho para abrir sem internet.
    Ao publicar uma nova versão do app, aumente o número em VERSION. */
-const VERSION = 'treino-v7';
+const VERSION = 'treino-v8';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 /* Busca sempre uma cópia fresca (ignora o cache HTTP e os caches de borda do servidor). */
