@@ -110,8 +110,9 @@ const KEY='treino-hibrido-v1';
 let mem=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return mem}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem=JSON.parse(JSON.stringify(S))}}
-let S=Object.assign({sessions:[],runs:[],body:[],age:31,draft:null,remind:'18:00',
- sched:{0:'D',1:'A',2:'R1',3:'B',4:'R2',5:'C',6:'R3'}},load()||{});
+const _saved=load();
+let S=Object.assign({sessions:[],runs:[],body:[],age:31,draft:null,remind:'18:00',name:_saved?'Kaio':'',
+ sched:{0:'D',1:'A',2:'R1',3:'B',4:'R2',5:'C',6:'R3'}},_saved||{});
 /* treinos editáveis: começam iguais ao PDF e podem ser alterados no app */
 const clone=o=>JSON.parse(JSON.stringify(o));
 /* vídeos explicativos (links do próprio PDF do personal) e dicas de execução (texto, funciona offline) */
@@ -249,7 +250,7 @@ function home(){
    <button class="btn ${dn?'sec':''}" style="margin-top:6px" data-a="start" data-t="${c}">${cont?'Continuar treino':dn?'Fazer de novo':'Começar'}</button></div>`}).join('')
   :'<div class="mut">Dia de descanso. Recuperar também é treinar.</div>';
  const wm=S.sessions.filter(s=>wd.includes(s.date)&&s.type!=='D').length,wr=S.runs.filter(r=>wd.includes(r.date)).length,wd4=S.sessions.filter(s=>wd.includes(s.date)&&s.type==='D').length;
- return `<h1>Fala, Kaio 👊</h1><div class="mut sm">${DAYSL[now.getDay()]}, ${now.toLocaleDateString('pt-BR')}</div>
+ return `<h1>Fala, ${esc(S.name||'atleta')} 👊</h1><div class="mut sm">${DAYSL[now.getDay()]}, ${now.toLocaleDateString('pt-BR')}</div>
  <div class="card hero"><div class="sm mut" style="margin-bottom:10px">TREINO DE HOJE</div>${todayCard}
   ${D()&&!its.includes(D().type)?`<button class="btn sec" style="margin-top:8px" data-a="start" data-t="${D().type}">Retomar ${PLAN[D().type].name} em andamento</button>`:''}</div>
  <h2>Semana</h2><div class="chips">${strip}</div>
@@ -345,7 +346,7 @@ function evo(){
 
 function more(){
  const m=fcmax();
- return `<h1>Mais</h1>${meusTreinos()}${apoio()}
+ return `<h1>Mais</h1><h2>Meu nome</h2><div class="card"><label style="margin-top:0">Como quer ser chamado</label><input type="text" maxlength="30" value="${esc(S.name||'')}" placeholder="Seu nome" data-a-input="name"><div class="hint">Aparece na tela inicial: “Fala, seu nome”.</div></div>${meusTreinos()}${apoio()}
  <h2>Minha semana</h2><div class="card">
   <div class="row" style="margin-bottom:4px"><span style="width:50px"></span><span class="h sm mut" style="flex:1">Musculação</span><span class="sm mut" style="flex:1">Corrida</span></div>
   ${[1,2,3,4,5,6,0].map(d=>{const s=S.sched2[d]||{};const sel=(w,opts)=>`<select data-a-input="sched" data-d="${d}" data-w="${w}" style="flex:1;padding:9px 6px;font-size:14px"><option value="">—</option>${opts.map(o=>`<option value="${o[0]}" ${s[w]===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
@@ -544,6 +545,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(a==='notes'){D().notes=t.value;save()}
  else if(a==='age'){S.age=Math.min(90,Math.max(10,+t.value||31));save()}
  else if(a==='remind'){S.remind=t.value;save()}
+ else if(a==='name'){S.name=t.value.trim();save()}
  else if(a==='rm'){const w=+$('#c1').value,r=+$('#c2').value;$('#c3').innerHTML=w&&r?`<b class="ac">1RM estimado: ${Math.round(w*(1+r/30))} kg</b><br>Para 15 reps: ~${Math.round(w*(1+r/30)/(1+15/30))} kg · 12 reps: ~${Math.round(w*(1+r/30)/(1+12/30))} kg · 6 reps: ~${Math.round(w*(1+r/30)/(1+6/30))} kg`:'Informe uma série de 6 a 12 repetições.'}});
 document.addEventListener('change',e=>{const t=e.target,a=t.dataset.aInput;
  if(a==='sched'){const d=t.dataset.d;S.sched2[d]=S.sched2[d]||{};if(t.value)S.sched2[d][t.dataset.w]=t.value;else delete S.sched2[d][t.dataset.w];save()}
